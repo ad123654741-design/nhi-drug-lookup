@@ -803,6 +803,123 @@
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
+    /* Mobile-only helper components (hidden on desktop) */
+    .mobile-only { display: none !important; }
+    .mobile-detail-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      height: 52px;
+      padding: 0 12px;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mobile-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--brand-border);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mobile-detail-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 110;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .mobile-sheet-backdrop.open { display: flex; }
+    .mobile-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mobile-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 6px;
+    }
+    .mobile-sheet-item {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mobile-sheet-item:active { background: var(--brand-soft); border-color: var(--brand-border); }
+    .mobile-scroll-top {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--brand-border);
+      background: var(--brand);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+      z-index: 60;
+      place-items: center;
+    }
+    .mobile-scroll-top.visible { display: grid; }
+    .mobile-drug-cards { display: none; }
+    .table-scroll-hint { display: none; }
+    .rule-card-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
     /* Responsive */
     @media (max-width: 1380px) {
       .topbar { padding: 0 14px; gap: 8px; }
@@ -818,17 +935,248 @@
       .workbench { grid-template-columns: 310px 1fr; }
       .right-pane { padding: 16px; }
     }
-    @media (max-width: 760px) {
-      body { overflow: auto; }
-      .topbar { flex-wrap: wrap; height: auto; padding: 10px 12px; }
-      .search-wrap { order: 3; max-width: 100%; width: 100%; flex-basis: 100%; }
-      .workbench, .workbench.has-banner {
-        grid-template-columns: 1fr;
+    @media (max-width: 768px) {
+      html, body {
         height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mobile-only { display: inline-flex !important; }
+      .desktop-only-action { display: none !important; }
+
+      /* Clean 3-row compact sticky header in list view */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        flex-wrap: wrap;
+        height: auto;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px;
+        gap: 8px;
+      }
+      .brand-group { order: 1; flex: 1; min-width: 0; gap: 8px; }
+      .brand-logo { width: 32px; height: 32px; font-size: 13.5px; border-radius: 9px; }
+      .brand-text { min-width: 0; }
+      .brand-text h1 {
+        font-size: 14.5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand-sub {
+        display: flex !important;
+        font-size: 11px;
+        margin-top: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .actions { order: 2; gap: 6px; }
+      .search-wrap {
+        order: 3;
+        flex-basis: 100%;
+        max-width: 100%;
+        width: 100%;
+        min-width: 0;
+      }
+      .search-input {
+        height: 42px;
+        font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+        padding: 0 42px 0 36px;
+        border-radius: 11px;
+      }
+      .kbd-hint { display: none; }
+      .search-clear {
+        right: 6px;
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+        display: none;
+        place-items: center;
+      }
+      .search-clear.visible { display: grid; }
+
+      .mode-switch {
+        order: 4;
+        flex-basis: 100%;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 3px;
+        border-radius: 10px;
+      }
+      .mode-btn {
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 13.5px;
+        min-height: 38px;
+      }
+      .mode-btn span.lbl { display: inline !important; }
+
+      /* True Master-Detail Full-Screen Switching */
+      .workbench, .workbench.has-banner {
+        display: block;
+        height: auto;
+        min-height: calc(100dvh - 150px);
         overflow: visible;
       }
-      .left-pane { max-height: 46vh; border-right: none; border-bottom: 1px solid var(--border); }
-      .mode-btn span.lbl { display: none; }
+      .left-pane {
+        max-height: none;
+        min-height: calc(100dvh - 150px);
+        border-right: none;
+        border-bottom: none;
+        overflow: visible;
+      }
+      .item-list {
+        overflow: visible;
+        padding: 8px 10px calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+      .filter-bar {
+        padding: 9px 12px;
+        gap: 7px;
+      }
+      .filter-bar .chip {
+        min-height: 32px;
+        padding: 4px 11px;
+        font-size: 12.5px;
+      }
+      .list-card {
+        padding: 11px 13px !important;
+        margin-bottom: 6px;
+        border: 1px solid var(--border);
+        border-radius: 12px !important;
+      }
+      .tree-header {
+        padding: 11px 12px;
+        min-height: 46px;
+      }
+      .tree-children {
+        margin-left: 8px;
+        padding-left: 8px;
+        gap: 5px;
+      }
+      .right-pane {
+        display: none;
+        overflow: visible;
+        padding: 12px 12px calc(72px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Detail View Mode: Hide Topbar & List, Show Sticky Detail Bar + Full-Screen Reader */
+      body.mobile-detail .topbar { display: none; }
+      body.mobile-detail .demo-banner { display: none; }
+      body.mobile-detail .mobile-detail-bar { display: flex; }
+      body.mobile-detail .left-pane { display: none; }
+      body.mobile-detail .right-pane { display: block; }
+
+      /* Clean, Scannable Mobile Detail Typography & Cards */
+      .detail-container { gap: 12px; }
+      .hero-card {
+        padding: 15px 15px 14px;
+        border-radius: 14px;
+      }
+      .hero-header { gap: 10px; }
+      .hero-title { font-size: 17.5px; line-height: 1.32; }
+      .hero-generic { font-size: 13.5px; margin-top: 3px; }
+      .meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+      .meta-box { padding: 8px 10px; border-radius: 9px; }
+      .meta-label { font-size: 10.5px; }
+      .meta-value { font-size: 13px; }
+      .copy-mini { min-width: 28px; min-height: 28px; display: inline-grid; place-items: center; }
+
+      .callout { padding: 11px 12px; font-size: 12.8px; line-height: 1.55; }
+
+      .rule-card { border-radius: 14px; }
+      .rule-card-head {
+        padding: 13px 14px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .rule-title-text { font-size: 14.5px; }
+      .rule-card-actions {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .rule-card-actions .btn {
+        flex: 1;
+        justify-content: center;
+        height: 38px;
+        font-size: 12.8px;
+      }
+      .rule-body {
+        padding: 14px 14px 16px;
+        font-size: 14.8px;
+        line-height: 1.76;
+      }
+      .rule-body p { margin-bottom: 9px; }
+      .rule-body p.indent-1 { padding-left: 10px; }
+      .rule-body p.indent-2 { padding-left: 20px; }
+
+      /* Mobile Swipeable Regulation Tables */
+      .table-scroll {
+        -webkit-overflow-scrolling: touch;
+        margin: 10px -2px;
+      }
+      .table-scroll-hint {
+        display: block;
+        font-size: 11px;
+        color: var(--text-muted);
+        text-align: right;
+        margin: 4px 2px -6px;
+      }
+      .nhi-table { font-size: 12px; }
+      .nhi-table th, .nhi-table td { padding: 6px 8px; }
+
+      /* Reverse Matched Drugs: Switch 6-col table to Mobile Tap Cards */
+      .desktop-drug-table { display: none !important; }
+      .mobile-drug-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        max-height: none;
+      }
+      .mobile-drug-card {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 11px 12px;
+        cursor: pointer;
+        transition: background 0.12s ease;
+      }
+      .mobile-drug-card:active {
+        background: var(--brand-soft);
+        border-color: var(--brand-border);
+      }
+      .reverse-filter-input {
+        width: 100% !important;
+        height: 38px !important;
+        font-size: 16px !important;
+      }
+
+      /* Modal & Toast on Mobile */
+      .modal-backdrop { padding: 10px; align-items: end; }
+      .modal {
+        max-height: 90dvh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 18px;
+      }
+      .modal-body { overflow-y: auto; padding: 14px 16px; }
+      .modal-head, .modal-foot { padding: 12px 16px; }
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -870,13 +1218,24 @@
     </div>
 
     <div class="actions">
-      <button class="btn" id="btnSyncCloud" onclick="syncFromGoogleSheet(true)" title="從 Google Sheet 雲端資料庫即時同步最新藥品與給付規定">☁️ 同步</button>
-      <a class="btn" id="btnOpenSheet" href="https://docs.google.com/spreadsheets/d/1nwEFTq2uEreWr48WG9mK0n3rA5BJIyC18va9QHz-WZI/edit" target="_blank" rel="noopener" title="開啟 Google Sheet 後端資料庫進行維護">📊 試算表</a>
-      <button class="btn btn-primary" onclick="openImportModal()" title="匯入新版 XLS / DOCX 並設定雲端同步">📂 匯入</button>
-      <a class="btn" href="https://www.nhi.gov.tw/ch/cp-13108-67ddf-2508-1.html" target="_blank" rel="noopener" title="前往健保署官方給付規定網頁">🏛️ 健保署</a>
+      <button class="btn desktop-only-action" id="btnSyncCloud" onclick="syncFromGoogleSheet(true)" title="從 Google Sheet 雲端資料庫即時同步最新藥品與給付規定">☁️ 同步</button>
+      <a class="btn desktop-only-action" id="btnOpenSheet" href="https://docs.google.com/spreadsheets/d/1nwEFTq2uEreWr48WG9mK0n3rA5BJIyC18va9QHz-WZI/edit" target="_blank" rel="noopener" title="開啟 Google Sheet 後端資料庫進行維護">📊 試算表</a>
+      <button class="btn btn-primary desktop-only-action" onclick="openImportModal()" title="匯入新版 XLS / DOCX 並設定雲端同步">📂 匯入</button>
+      <a class="btn desktop-only-action" href="https://www.nhi.gov.tw/ch/cp-13108-67ddf-2508-1.html" target="_blank" rel="noopener" title="前往健保署官方給付規定網頁">🏛️ 健保署</a>
       <button class="btn btn-icon" id="themeBtn" onclick="toggleTheme()" title="切換深色/淺色值班模式">🌙</button>
+      <button class="btn btn-icon mobile-only" id="btnMobileMenu" onclick="openMobileMenu()" title="更多功能與雲端同步" aria-label="開啟功能選單">⋯</button>
     </div>
   </header>
+
+  <!-- ===== MOBILE STICKY DETAIL NAVIGATION BAR ===== -->
+  <div class="mobile-detail-bar" id="mobileDetailBar">
+    <button type="button" class="mobile-back-btn" id="btnMobileBack" onclick="mobileBackToList()">← 返回清單</button>
+    <div class="mobile-detail-title" id="mobileDetailTitle">藥品詳情</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <button type="button" class="btn btn-icon" onclick="mobileQuickSearch()" title="搜尋下一個藥品或條文" aria-label="快速搜尋">🔍</button>
+      <button type="button" class="btn btn-icon" id="themeBtnMobile" onclick="toggleTheme()" title="切換深色/淺色模式">🌙</button>
+    </div>
+  </div>
 
   <!-- ===== SLIM DISMISSIBLE DEMO BANNER ===== -->
   <div class="demo-banner hidden" id="demoBanner">
@@ -943,7 +1302,7 @@
             開啟網頁時會自動向 Google Sheet 同步最新資料（所有裝置共用同一資料庫）。若希望匯入新版 XLS／DOCX 時<strong>同步寫回 Google Sheet</strong>，請貼上部署好的 Apps Script 網頁應用程式網址：
           </div>
           <input type="url" id="gasUrlInput" placeholder="選填：https://script.google.com/macros/s/.../exec"
-                 class="w-full h-8 px-2.5 rounded-lg border border-hairline bg-surface text-main text-xs outline-none focus:border-[var(--brand)]" />
+                 class="w-full h-9 px-2.5 rounded-lg border border-hairline bg-surface text-main text-xs outline-none focus:border-[var(--brand)]" />
           <label class="flex items-center gap-2 text-xs text-sub cursor-pointer select-none">
             <input type="checkbox" id="chkPushToSheet" checked />
             <span>匯入完成後同步寫回 Google Sheet（已設定 Apps Script 網址時生效）</span>
@@ -961,6 +1320,37 @@
       </div>
     </div>
   </div>
+
+  <!-- ===== MOBILE TOOLS BOTTOM SHEET ===== -->
+  <div class="mobile-sheet-backdrop" id="mobileMenuBackdrop" onclick="if(event.target===this) closeMobileMenu()">
+    <div class="mobile-sheet" role="dialog" aria-label="更多功能選單">
+      <div class="mobile-sheet-handle"></div>
+      <div class="flex items-center justify-between px-1 pb-1">
+        <span class="text-sm font-extrabold text-main">功能與雲端資料庫</span>
+        <button type="button" class="copy-mini" style="font-size:18px" onclick="closeMobileMenu()">✕</button>
+      </div>
+      <div id="mobileMenuStats" class="px-3 py-2 rounded-xl bg-subtle border border-hairline text-xs text-sub leading-relaxed">載入中...</div>
+      <button type="button" class="mobile-sheet-item" onclick="closeMobileMenu(); syncFromGoogleSheet(true)">
+        <span>☁️ 同步 Google Sheet 雲端資料</span>
+        <span id="mobileSyncBadge" class="badge badge-brand">即時同步</span>
+      </button>
+      <a class="mobile-sheet-item" id="mobileOpenSheetLink" href="https://docs.google.com/spreadsheets/d/1nwEFTq2uEreWr48WG9mK0n3rA5BJIyC18va9QHz-WZI/edit" target="_blank" rel="noopener" onclick="closeMobileMenu()">
+        <span>📊 開啟 Google 試算表資料庫</span>
+        <span class="text-muted text-xs">外部開啟 ↗</span>
+      </a>
+      <button type="button" class="mobile-sheet-item" onclick="closeMobileMenu(); openImportModal()">
+        <span>📂 匯入新版 XLS / DOCX 檔</span>
+        <span class="text-muted text-xs">離線解析</span>
+      </button>
+      <a class="mobile-sheet-item" href="https://www.nhi.gov.tw/ch/cp-13108-67ddf-2508-1.html" target="_blank" rel="noopener" onclick="closeMobileMenu()">
+        <span>🏛️ 健保署官方給付規定網頁</span>
+        <span class="text-muted text-xs">外部開啟 ↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Back-to-Top Button -->
+  <button type="button" class="mobile-scroll-top" id="mobileScrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂部" aria-label="回到頂部">↑</button>
 
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
@@ -1341,6 +1731,8 @@ const GOOGLE_SHEET_CONFIG = {
 
 const STATE = {
   mode: "drug",                   // "drug" | "rule"
+  mobileView: "list",             // "list" | "detail" (used on <= 768px)
+  _mobileListScroll: 0,
   isDemo: false,
   cloudStatus: "local",           // "syncing" | "cloud" | "local"
   updatedAt: "2026/12/17",
@@ -1833,8 +2225,85 @@ async function parseDocxFile(file) {
 }
 
 /* =========================================================================
-   5B. GOOGLE SHEETS CLOUD BACKEND SYNC (CSV / JSONP GViz + APPS SCRIPT)
+   5B. GOOGLE SHEETS CLOUD BACKEND SYNC & MOBILE VIEW CONTROLLERS
    ========================================================================= */
+function isMobileViewport() {
+  return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+}
+
+function updateMobileDetailHeader() {
+  const titleEl = document.getElementById("mobileDetailTitle");
+  if (!titleEl) return;
+  if (STATE.mode === "drug") {
+    const d = STATE.drugs[STATE.selectedDrugIdx];
+    const cnt = (STATE.drugToRules.get(STATE.selectedDrugIdx) || []).length;
+    titleEl.textContent = d ? `${d.code} · ${cnt} 條規範` : "藥品詳情";
+  } else {
+    const r = STATE.rules[STATE.selectedRuleIdx];
+    const cnt = (STATE.ruleToDrugs.get(STATE.selectedRuleIdx) || []).filter(m => STATE.drugs[m.drugIdx]?.isOpen).length;
+    titleEl.textContent = r ? `條文 ${r.code} · ${cnt} 開檔品項` : "給付條文";
+  }
+}
+
+function setMobileView(view, opts = {}) {
+  const pushHist = opts.pushHistory !== false;
+  if (!isMobileViewport()) {
+    STATE.mobileView = "list";
+    document.body.classList.remove("mobile-detail");
+    return;
+  }
+  const prev = STATE.mobileView;
+  STATE.mobileView = view;
+  if (view === "detail") {
+    if (prev !== "detail") {
+      STATE._mobileListScroll = window.scrollY || 0;
+      if (pushHist) {
+        try { history.pushState({ nhiMobileView: "detail" }, ""); } catch {}
+      }
+    }
+    document.body.classList.add("mobile-detail");
+    updateMobileDetailHeader();
+    window.scrollTo(0, 0);
+  } else {
+    document.body.classList.remove("mobile-detail");
+    const topBtn = document.getElementById("mobileScrollTopBtn");
+    if (topBtn) topBtn.classList.remove("visible");
+    requestAnimationFrame(() => {
+      window.scrollTo(0, STATE._mobileListScroll || 0);
+    });
+  }
+}
+
+function mobileBackToList() {
+  setMobileView("list", { pushHistory: false });
+}
+
+function mobileQuickSearch() {
+  setMobileView("list", { pushHistory: false });
+  requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    const inp = document.getElementById("globalSearch");
+    if (inp) { inp.focus(); inp.select(); }
+  });
+}
+
+function openMobileMenu() {
+  const el = document.getElementById("mobileMenuBackdrop");
+  if (el) el.classList.add("open");
+  const statsEl = document.getElementById("mobileMenuStats");
+  if (statsEl) {
+    const openCount = STATE.drugs.filter(d => d.isOpen).length;
+    const matchedRules = Array.from(STATE.ruleToDrugs.values()).filter(a => a.length > 0).length;
+    const syncLabel = STATE.cloudStatus === "cloud" ? "☁️ 已與 Google Sheet 同步" : "💾 本機完整資料（離線備援）";
+    statsEl.innerHTML = `<div class="font-bold text-main mb-0.5">${syncLabel}</div><div>已開檔 ${openCount.toLocaleString()} / 總計 ${STATE.drugs.length.toLocaleString()} 品項｜${STATE.rules.length} 條文（${matchedRules} 條對應院內藥）</div><div class="text-[11px] text-muted mt-0.5">更新日期：${escapeHtml(STATE.updatedAt)}｜製作：其仁藥師</div>`;
+  }
+}
+
+function closeMobileMenu() {
+  const el = document.getElementById("mobileMenuBackdrop");
+  if (el) el.classList.remove("open");
+}
+
 function getActiveSheetId() {
   const params = new URLSearchParams(window.location.search);
   return (params.get("sheetId") || GOOGLE_SHEET_CONFIG.sheetId || "").trim();
@@ -1920,7 +2389,6 @@ function loadSheetViaJsonp(sheetId, gid) {
 }
 
 async function fetchSheetRows(sheetId, gid) {
-  // Method 1: Direct CSV fetch (works over HTTPS / GitHub Pages when Sheet is viewable by link)
   try {
     const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(gid)}&_t=${Date.now()}`;
     const resp = await fetch(csvUrl, { cache: "no-store" });
@@ -1933,7 +2401,6 @@ async function fetchSheetRows(sheetId, gid) {
     }
   } catch {}
 
-  // Method 2: JSONP via GViz (works even on file:// without CORS issues)
   const rows = await loadSheetViaJsonp(sheetId, gid);
   if (rows && rows.length > 1) return rows;
   throw new Error("無法讀取試算表分頁（請確認試算表已設為「知道連結的使用者皆可檢視」或已設定 Apps Script 網址）");
@@ -2011,16 +2478,16 @@ function mapSheetRowsToMeta(rows) {
 function setCloudBtnState(state) {
   STATE.cloudStatus = state;
   const btn = document.getElementById("btnSyncCloud");
-  if (!btn) return;
+  const mBadge = document.getElementById("mobileSyncBadge");
   if (state === "syncing") {
-    btn.disabled = true;
-    btn.textContent = "⏳ 同步中";
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 同步中"; }
+    if (mBadge) mBadge.textContent = "同步中...";
   } else if (state === "cloud") {
-    btn.disabled = false;
-    btn.textContent = "☁️ 已同步";
+    if (btn) { btn.disabled = false; btn.textContent = "☁️ 已同步"; }
+    if (mBadge) mBadge.textContent = "已同步";
   } else {
-    btn.disabled = false;
-    btn.textContent = "☁️ 同步";
+    if (btn) { btn.disabled = false; btn.textContent = "☁️ 同步"; }
+    if (mBadge) mBadge.textContent = "點擊同步";
   }
 }
 
@@ -2030,8 +2497,11 @@ async function syncFromGoogleSheet(manual = false) {
   if (!sheetId && !gasUrl) return;
 
   const openLink = document.getElementById("btnOpenSheet");
-  if (openLink && sheetId) {
-    openLink.href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/edit`;
+  const mLink = document.getElementById("mobileOpenSheetLink");
+  if (sheetId) {
+    const sheetUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/edit`;
+    if (openLink) openLink.href = sheetUrl;
+    if (mLink) mLink.href = sheetUrl;
   }
 
   setCloudBtnState("syncing");
@@ -2044,7 +2514,6 @@ async function syncFromGoogleSheet(manual = false) {
     let updatedAt = STATE.updatedAt;
     let sourceMeta = "Google Sheet 雲端資料庫";
 
-    // Priority 1: Apps Script Web App JSON endpoint (works even if Sheet is private)
     if (gasUrl) {
       try {
         const resp = await fetch(`${gasUrl}${gasUrl.includes("?") ? "&" : "?"}action=getAll&_t=${Date.now()}`, { cache: "no-store" });
@@ -2062,7 +2531,6 @@ async function syncFromGoogleSheet(manual = false) {
       }
     }
 
-    // Priority 2: Direct Google Sheet GViz CSV / JSONP
     if (!rawDrugs || !rawRules) {
       const [metaRows, drugRows, ruleRows] = await Promise.all([
         fetchSheetRows(sheetId, GOOGLE_SHEET_CONFIG.metaGid).catch(() => []),
@@ -2086,7 +2554,6 @@ async function syncFromGoogleSheet(manual = false) {
     STATE.updatedAt = updatedAt;
     STATE.sourceMeta = sourceMeta;
 
-    // Preserve currently selected drug/rule after hot-swap
     const nextDrugIdx = prevDrugCode ? STATE.drugs.findIndex(d => d.code === prevDrugCode) : -1;
     if (nextDrugIdx >= 0) STATE.selectedDrugIdx = nextDrugIdx;
     else {
@@ -2209,7 +2676,7 @@ function renderRuleBlocks(rule, highlightNhiCode = "") {
         const tds = row.map(c => `<${tag}>${highlightRuleText(c, q)}</${tag}>`).join("");
         return `<tr class="${isHit ? "nhi-hit" : ""}">${tds}</tr>`;
       }).join("");
-      return `<div class="table-scroll"><table class="nhi-table">${trs}</table></div>`;
+      return `<div class="table-scroll-hint">← 左右滑動檢視完整表格 →</div><div class="table-scroll"><table class="nhi-table">${trs}</table></div>`;
     }
     return "";
   }).join("");
@@ -2245,8 +2712,9 @@ function updateHeaderStats() {
   const matchedRules = Array.from(STATE.ruleToDrugs.values()).filter(a => a.length > 0).length;
   const dot = document.getElementById("dataDot");
   dot.className = "w-2 h-2 rounded-full inline-block shrink-0 " + (STATE.isDemo ? "bg-amber-500" : "bg-emerald-500");
-  document.getElementById("dataStats").textContent =
-    `已開檔 ${openCount.toLocaleString()} / 總計 ${STATE.drugs.length.toLocaleString()} 品項｜${STATE.rules.length} 條文（${matchedRules} 條對應院內藥）`;
+  document.getElementById("dataStats").textContent = isMobileViewport()
+    ? `開檔 ${openCount.toLocaleString()} 品項｜${STATE.rules.length} 條文`
+    : `已開檔 ${openCount.toLocaleString()} / 總計 ${STATE.drugs.length.toLocaleString()} 品項｜${STATE.rules.length} 條文（${matchedRules} 條對應院內藥）`;
 
   const dateBadge = document.getElementById("updateDateBadge");
   if (dateBadge) {
@@ -2570,7 +3038,7 @@ function renderRightPane() {
                   ${r.hasDoseLimit ? '<span class="badge badge-purple">📏 含劑量／療程上限</span>' : ''}
                 </div>
               </div>
-              <div style="display:flex;gap:8px;flex-shrink:0">
+              <div class="rule-card-actions">
                 <button class="btn" onclick="copyRuleFull(${m.ruleIdx})" title="複製此條文完整內容（含編號與規定全文）">📋 複製條文</button>
                 <button class="btn btn-primary" onclick="jumpToRule(${m.ruleIdx})">
                   反向查受限品項 (${peerCount}) →
@@ -2703,15 +3171,15 @@ function renderRightPane() {
               </div>
               <div class="text-xs text-muted mt-0.5">點擊任一列即可雙向跳轉，檢視該藥品之完整藥檔與所有跨章節規範</div>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap w-full md:w-auto">
               <button onclick="setReverseShowDiscontinued(false)" class="chip px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${!STATE.reverseShowDiscontinued?'active':''}">僅顯示已開檔 (${openMatchedCount})</button>
               <button onclick="setReverseShowDiscontinued(true)" class="chip px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${STATE.reverseShowDiscontinued?'active':''}">顯示全部含停用 (${allMatched.length})</button>
               <input type="text" placeholder="在受限品項中過濾..." value="${escapeHtml(STATE.reverseSearch)}"
                      oninput="STATE.reverseSearch=this.value; renderRightPane()"
-                     class="h-8 px-3 rounded-lg border border-hairline bg-surface text-main text-xs w-44 outline-none focus:border-[var(--brand)]" />
+                     class="reverse-filter-input h-8 px-3 rounded-lg border border-hairline bg-surface text-main text-xs w-44 outline-none focus:border-[var(--brand)]" />
             </div>
           </div>
-          <div class="overflow-x-auto max-h-[340px] overflow-y-auto custom-scroll">
+          <div class="desktop-drug-table overflow-x-auto max-h-[340px] overflow-y-auto custom-scroll">
             <table class="formulary-table w-full text-left border-collapse">
               <thead class="sticky top-0 bg-subtle border-b border-hairline text-[11.5px] text-muted">
                 <tr>
@@ -2725,6 +3193,31 @@ function renderRightPane() {
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
+          </div>
+          <div class="mobile-drug-cards">
+            ${filteredMatched.length === 0
+              ? `<div class="text-center py-6 text-xs text-muted">查無符合條件之已開檔品項，可點選上方「顯示全部含停用」。</div>`
+              : filteredMatched.map(m => {
+                  const d = STATE.drugs[m.drugIdx];
+                  return `
+                    <div onclick="jumpToDrug(${m.drugIdx})" class="mobile-drug-card">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="font-bold text-main text-[13.5px] leading-snug break-words flex-1">${escapeHtml(d.mdp || d.brand)}</div>
+                        <div class="shrink-0">${renderStatusBadgeHtml(d)}</div>
+                      </div>
+                      <div class="text-xs text-sub mt-1 break-words">${escapeHtml(d.generic || d.brand || "—")}</div>
+                      <div class="flex items-center justify-between gap-2 flex-wrap mt-2 pt-2 border-t border-hairline text-[11.5px]">
+                        <div class="flex items-center gap-1.5 flex-wrap font-mono">
+                          <span class="font-bold text-brand">${escapeHtml(d.code)}</span>
+                          <span class="text-muted">·</span>
+                          <span class="text-sub">${escapeHtml(d.nhi || "無健保碼")}</span>
+                          ${m.isCodeExact ? '<span class="badge badge-rose">健保碼特例</span>' : ''}
+                        </div>
+                        <span class="font-mono font-semibold text-main shrink-0">${d.price > 0 ? `$${d.price}` : "自費"}<span class="text-muted font-normal">/${escapeHtml(d.unit||"-")}</span></span>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
           </div>
         </div>
       `;
@@ -2766,6 +3259,7 @@ function renderAll() {
   renderFilterBar();
   renderLeftList();
   renderRightPane();
+  updateMobileDetailHeader();
 }
 
 /* =========================================================================
@@ -2779,8 +3273,9 @@ function setMode(mode) {
   document.getElementById("btnModeDrug").setAttribute("aria-selected", mode === "drug");
   document.getElementById("btnModeRule").setAttribute("aria-selected", mode === "rule");
   document.getElementById("globalSearch").placeholder = mode === "drug"
-    ? "輸入商品名、學名、院內藥碼、10碼健保碼或條文號（例：Xarelto、BC28181100）..."
-    : "輸入給付條文編號、適應症或成分關鍵字（例：2.6.1、事前審查、纖維肌痛）...";
+    ? "輸入藥名、學名、藥碼或 10 碼健保碼..."
+    : "輸入條文編號、適應症或成分關鍵字...";
+  if (isMobileViewport()) setMobileView("list", { pushHistory: false });
   renderAll();
 }
 
@@ -2789,6 +3284,7 @@ function selectDrug(idx) {
   renderLeftList();
   renderRightPane();
   document.getElementById("rightPane").scrollTop = 0;
+  if (isMobileViewport()) setMobileView("detail");
 }
 
 function selectRule(idx) {
@@ -2799,6 +3295,7 @@ function selectRule(idx) {
   renderLeftList();
   renderRightPane();
   document.getElementById("rightPane").scrollTop = 0;
+  if (isMobileViewport()) setMobileView("detail");
 }
 
 function jumpToRule(ruleIdx) {
@@ -2822,11 +3319,14 @@ function jumpToRule(ruleIdx) {
   document.getElementById("btnModeRule").setAttribute("aria-selected", "true");
   renderAll();
   document.getElementById("rightPane").scrollTop = 0;
-  // Smoothly scroll the selected rule node into view inside the left chapter tree
-  requestAnimationFrame(() => {
-    const node = document.getElementById(`rule-node-${ruleIdx}`);
-    if (node) node.scrollIntoView({ behavior: "smooth", block: "center" });
-  });
+  if (isMobileViewport()) {
+    setMobileView("detail");
+  } else {
+    requestAnimationFrame(() => {
+      const node = document.getElementById(`rule-node-${ruleIdx}`);
+      if (node) node.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
   showToast(`已切換至條文 ${STATE.rules[ruleIdx].code}，檢視受限品項`);
 }
 
@@ -2847,6 +3347,7 @@ function jumpToDrug(drugIdx) {
   document.getElementById("btnModeDrug").setAttribute("aria-selected", "true");
   renderAll();
   document.getElementById("rightPane").scrollTop = 0;
+  if (isMobileViewport()) setMobileView("detail");
   showToast(`已切換至藥品 ${STATE.drugs[drugIdx].code}`);
 }
 
@@ -2953,7 +3454,10 @@ function showToast(msg) {
 function toggleTheme() {
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
   document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-  document.getElementById("themeBtn").textContent = isDark ? "🌙" : "☀️";
+  const icon = isDark ? "🌙" : "☀️";
+  document.getElementById("themeBtn").textContent = icon;
+  const mTheme = document.getElementById("themeBtnMobile");
+  if (mTheme) mTheme.textContent = icon;
   try { localStorage.setItem("nhi_theme", isDark ? "light" : "dark"); } catch {}
 }
 
@@ -3115,6 +3619,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (localStorage.getItem("nhi_theme") === "dark") {
       document.documentElement.setAttribute("data-theme", "dark");
       document.getElementById("themeBtn").textContent = "☀️";
+      const mTheme = document.getElementById("themeBtnMobile");
+      if (mTheme) mTheme.textContent = "☀️";
     }
   } catch {}
 
@@ -3173,6 +3679,30 @@ window.addEventListener("DOMContentLoaded", async () => {
     const firstOpen = STATE.drugs.findIndex(d => d.isOpen);
     if (firstOpen >= 0) STATE.selectedDrugIdx = firstOpen;
   }
+
+  // Mobile hardware/gesture Back button returns cleanly from Detail to List
+  window.addEventListener("popstate", () => {
+    if (isMobileViewport() && STATE.mobileView === "detail") {
+      setMobileView("list", { pushHistory: false });
+    }
+  });
+
+  // Floating scroll-to-top button visibility on mobile
+  window.addEventListener("scroll", () => {
+    const topBtn = document.getElementById("mobileScrollTopBtn");
+    if (!topBtn) return;
+    if (isMobileViewport() && window.scrollY > 320) topBtn.classList.add("visible");
+    else topBtn.classList.remove("visible");
+  }, { passive: true });
+
+  // Cleanly reset mobile-detail class when rotating or resizing to desktop width
+  window.addEventListener("resize", () => {
+    if (!isMobileViewport() && document.body.classList.contains("mobile-detail")) {
+      document.body.classList.remove("mobile-detail");
+      STATE.mobileView = "list";
+    }
+    updateHeaderStats();
+  });
 
   renderAll();
   // 背景自動向 Google Sheet 雲端資料庫同步，確保跨裝置顯示最新一致資料
